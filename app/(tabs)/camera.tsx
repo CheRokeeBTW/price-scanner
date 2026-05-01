@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as ImageManipulator from 'expo-image-manipulator';
 import React, { useRef, useState } from 'react';
 import {
   Alert,
@@ -14,6 +15,7 @@ export default function ReceiptCamera() {
   const [permission, requestPermission] = useCameraPermissions();
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<any>(null);
+
 
   const cameraRef = useRef<any>(null);
 
@@ -45,20 +47,26 @@ export default function ReceiptCamera() {
     setIsProcessing(true);
 
     try {
-      const photo = await cameraRef.current.takePictureAsync({
-        quality: 0.7,
-        base64: true,
-      });
+    const photo = await cameraRef.current.takePictureAsync({
+      quality: 0.3,        
+      base64: true,
+      skipProcessing: true 
+    });
+
+    const compressed = await ImageManipulator.manipulateAsync(
+        photo.uri,
+        [{ resize: { width: 800 } }], 
+        { compress: 0.4, format: ImageManipulator.SaveFormat.JPEG, base64: true }
+      );
 
       if (!photo?.base64) {
         Alert.alert("Ошибка", "Не удалось сделать фото");
         return;
       }
 
-    const response = await axios.post(`${SERVER_URL}/scan-receipt`, {
-            imageBase64: photo.base64,
-            timeout: 30000
-          });
+      const response = await axios.post(`${SERVER_URL}/scan-receipt`, {
+        imageBase64: compressed.base64,
+      });
 
       if (response.data.success) {
         setResult(response.data);

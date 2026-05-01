@@ -7,7 +7,7 @@ dotenv.config(); // optional, for hiding tokens later
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: "10mb" }));   // important for base64 images
+app.use(express.json({ limit: "2mb" }));  // important for base64 images
 
 const OCR_SPACE_API_KEY = process.env.OCR_SPACE_API_KEY; // Get free key from https://ocr.space/ocrapi
 const APIFY_TOKEN = process.env.APIFY_TOKEN;
